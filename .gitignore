@@ -1,0 +1,4 @@
+lpr/
+__pycache__/
+*.pyc
+output.jpg

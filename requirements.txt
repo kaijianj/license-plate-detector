@@ -1,0 +1,4 @@
+ultralytics
+easyocr
+huggingface_hub
+opencv-python-headless
