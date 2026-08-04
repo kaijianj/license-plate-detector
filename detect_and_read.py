@@ -36,14 +36,29 @@ class LicensePlateReader:
         return boxes
 
     def read_plate_text(self, plate_crop):
-        """Run EasyOCR on a cropped plate image and return the best text guess."""
+        """Run EasyOCR on a cropped plate image and return the best text guess.
+
+        Many plates print a state/country name or slogan in a smaller font
+        alongside the plate number (e.g. "ALABAMA", "MINNESOTA"). EasyOCR
+        detects those as separate text fragments, so naively concatenating
+        every fragment corrupts the result. The plate number is reliably the
+        tallest text on the plate, so fragments significantly shorter than
+        the tallest detected fragment are dropped before concatenating.
+        """
         ocr_results = self.reader.readtext(plate_crop)
         if not ocr_results:
             return "", 0.0
-        # concatenate all detected text fragments, ordered left-to-right
-        ocr_results.sort(key=lambda r: r[0][0][0])
-        text = "".join(fragment.upper().replace(" ", "") for _, fragment, _ in ocr_results)
-        avg_conf = sum(r[2] for r in ocr_results) / len(ocr_results)
+
+        def text_height(bbox):
+            ys = [point[1] for point in bbox]
+            return max(ys) - min(ys)
+
+        max_height = max(text_height(bbox) for bbox, _, _ in ocr_results)
+        main_fragments = [r for r in ocr_results if text_height(r[0]) >= 0.6 * max_height]
+
+        main_fragments.sort(key=lambda r: r[0][0][0])
+        text = "".join(fragment.upper().replace(" ", "") for _, fragment, _ in main_fragments)
+        avg_conf = sum(r[2] for r in main_fragments) / len(main_fragments)
         return text, avg_conf
 
     def process(self, image_path: Path):

@@ -2,3 +2,7 @@ lpr/
 __pycache__/
 *.pyc
 output.jpg
+eval/detection_data/
+eval/ocr_data/
+eval/legacy_train_data/
+runs/
