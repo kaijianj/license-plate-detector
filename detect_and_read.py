@@ -62,14 +62,22 @@ class LicensePlateReader:
         return text, avg_conf
 
     def process(self, image_path: Path):
-        """Detect all plates in an image and OCR each one.
+        """Detect all plates in an image file and OCR each one.
 
-        Returns a list of dicts: {box, detection_conf, text, ocr_conf, crop}
+        Returns (image, results) where results is a list of dicts:
+        {box, detection_conf, text, ocr_conf, crop}
         """
         image = cv2.imread(str(image_path))
         if image is None:
             raise FileNotFoundError(f"Could not read image: {image_path}")
+        return self.process_image(image)
 
+    def process_image(self, image):
+        """Detect all plates in an already-loaded BGR image array and OCR each one.
+
+        Returns (image, results) where results is a list of dicts:
+        {box, detection_conf, text, ocr_conf, crop}
+        """
         results = []
         for x1, y1, x2, y2, det_conf in self.detect_plates(image):
             crop = image[y1:y2, x1:x2]
