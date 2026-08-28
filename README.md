@@ -16,7 +16,7 @@ license plates locates the plate as a bounding box, then EasyOCR reads the cropp
 plate text.
 
 - `detect_and_read.py` — the pipeline (CLI: `python detect_and_read.py <image>`)
-- `app.py` — Gradio demo (`python app.py`, or deploy as a Hugging Face Space)
+- `app.py` — Gradio demo (`python app.py`)
 - `legacy/` — the earlier Otsu-threshold / connected-component-analysis / SVM pipeline this replaced
 - `eval/` — scripts that measure real detection mAP/precision/recall, OCR/end-to-end
   accuracy, and a head-to-head comparison against the legacy pipeline
