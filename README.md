@@ -21,3 +21,7 @@ plate text.
 - `legacy/` — the earlier Otsu-threshold / connected-component-analysis / SVM pipeline this replaced
 - `eval/` — scripts that measure real detection mAP/precision/recall, OCR/end-to-end
   accuracy, and a head-to-head comparison against the legacy pipeline
+
+# Demo
+https://huggingface.co/spaces/brycejung/license-plate-detector
+
