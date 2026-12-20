@@ -1,20 +1,39 @@
 """Gradio demo for the YOLOv8 + EasyOCR license plate pipeline (see detect_and_read.py).
 
-Run locally with `python app.py`, or deploy as-is to a Hugging Face Space
-(sdk: gradio, app_file: app.py).
+Runs on a Hugging Face ZeroGPU Space, and locally with `python app.py`
+(without a GPU it falls back to the CPU).
 """
+
+import spaces  # must be imported before anything that loads torch
+
+from functools import lru_cache
 
 import cv2
 import gradio as gr
+import torch
 
 from detect_and_read import LicensePlateReader, annotate
 
-reader = LicensePlateReader()
+# Load once on the CPU at startup. This downloads EasyOCR's weights while the Space
+# boots, so visitors don't spend their GPU allowance waiting for a download.
+cpu_reader = LicensePlateReader(gpu=False)
 
 
+@lru_cache(maxsize=1)
+def get_gpu_reader():
+    # ZeroGPU only attaches a real GPU inside @spaces.GPU functions, so this must only
+    # be called from there. The models are small, so loading them takes little time.
+    return LicensePlateReader(gpu=True)
+
+
+# duration = the most GPU seconds one request may use. Keep it short: each visitor has
+# a small daily allowance, and shorter requests get better queue priority.
+@spaces.GPU(duration=20)
 def run(image):
     if image is None:
         return None, "Upload a photo of a car to get started."
+
+    reader = get_gpu_reader() if torch.cuda.is_available() else cpu_reader
 
     bgr_image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     _, results = reader.process_image(bgr_image)
@@ -40,6 +59,7 @@ demo = gr.Interface(
     inputs=gr.Image(type="numpy", label="Car photo"),
     outputs=[gr.Image(label="Detected plate"), gr.Textbox(label="Result")],
     examples=["car.jpg"],
+    cache_examples=False,  # don't use GPU time to pre-compute the example
     title="License Plate Detector (YOLOv8 + EasyOCR)",
     description=(
         "Two-stage license plate recognition: a YOLOv8 model fine-tuned on license "

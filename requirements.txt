@@ -1,5 +1,8 @@
-ultralytics
-easyocr
-huggingface_hub
-opencv-python-headless
-gradio
+# ZeroGPU only supports certain PyTorch versions, so don't bump torch without checking
+# https://huggingface.co/docs/hub/spaces-zerogpu
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.250
+easyocr==1.7.2
+opencv-python-headless==5.1.0.95
+spaces
